@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  postgres_Jashima:
+    image: "postgres:${POSTGRES_VERSION:-15}"
+    container_name: "postgres_Jashima"
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      - "22143:5432"    # external port 22XXX -> PostgreSQL 5432
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin_Jashima:
+    image: dpage/pgadmin4:latest
+    container_name: "pgadmin_Jashima"
+    restart: always
+    env_file:
+      - .env-
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "44143:80"     # external port 44XXX -> pgAdmin web (80)
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+volumes:
+  pgdata:
+  pgadmin_data:
